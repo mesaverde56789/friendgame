@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Who's Most Likely To - Group Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            padding: 10px;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            cursor: pointer;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: #FF416C;
+            box-shadow: 0 4px 15px rgba(255, 65, 108, 0.4);
+        }
+        
+        /* Screens */
+        .screen {
+            display: none;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        h2 {
+            color: #FFD166;
+            margin-bottom: 15px;
+        }
+        
+        /* Submit Screen */
+        #player-name-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+        
+        .question-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: #FFD166;
+            font-weight: bold;
+        }
+        
+        .friends-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .friends-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        .friend-btn {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        
+        .friend-btn:hover, .friend-btn.selected {
+            background: rgba(255, 65, 108, 0.5);
+            border-color: #FF416C;
+            transform: translateY(-3px);
+        }
+        
+        /* Buttons */
+        .main-btn {
+            width: 100%;
+            padding: 18px;
+            border-radius: 12px;
+            border: none;
+            background: #FF416C;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 65, 108, 0.4);
+        }
+        
+        .main-btn:hover {
+            background: #FF4B2B;
+            transform: translateY(-2px);
+        }
+        
+        .main-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Results Screen */
+        .results-container {
+            display: grid;
+            gap: 25px;
+        }
+        
+        .result-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .result-question {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #FFD166;
+            font-weight: bold;
+        }
+        
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin: 12px 0;
+            gap: 15px;
+        }
+        
+        .chart-label {
+            min-width: 100px;
+            font-weight: bold;
+        }
+        
+        .chart-container {
+            flex: 1;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .chart-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ECDC4, #44A08D);
+            border-radius: 15px;
+            min-width: 3%;
+            transition: width 1s ease-out;
+        }
+        
+        .chart-fill.winner {
+            background: linear-gradient(90deg, #FF6B6B, #FF8E53);
+        }
+        
+        .chart-percent {
+            min-width: 80px;
+            text-align: right;
+            font-weight: bold;
+            color: #FFD166;
+        }
+        
+        .total-votes {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            font-size: 1.1rem;
+        }
+        
+        /* Share Screen */
+        .share-link-box {
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+        
+        .copy-btn {
+            background: #4ECDC4;
+        }
+        
+        .copy-btn:hover {
+            background: #44A08D;
+        }
+        
+        .instructions {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+        
+        .success-message {
+            text-align: center;
+            color: #4ECDC4;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(78, 205, 196, 0.1);
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .error-message {
+            text-align: center;
+            color: #FF6B6B;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #FF416C;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .progress-text {
+            text-align: center;
+            margin: 10px 0;
+            color: rgba(255, 255, 255, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="showScreen('submit-screen')">✏️ Submit</div>
+            <div class="tab" onclick="showScreen('results-screen')">📊 Results</div>
+            <div class="tab" onclick="showScreen('share-screen')">🔗 Share</div>
+        </div>
+        
+        <!-- Screen 1: Submit Answers -->
+        <div id="submit-screen" class="screen active">
+            <h1>🎯 Who's Most Likely To...</h1>
+            
+            <div class="instructions">
+                <strong>Instructions:</strong> Enter your name, then for each question, click who you think is most likely. All 10 friends should use the SAME link!
+            </div>
+            
+            <input type="text" id="player-name-input" placeholder="Enter Your Name" maxlength="50">
+            
+            <div id="questions-container">
+                <!-- Questions loaded here -->
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-text" id="progress-text">Answered: 0/24</div>
+            
+            <button class="main-btn" id="submit-btn" onclick="submitAnswers()" disabled>Submit Answers</button>
+            
+            <div class="success-message" id="submit-success">
+                ✓ Answers submitted! Share the link with friends!
+            </div>
+            
+            <div class="error-message" id="submit-error">
+                Please answer all questions before submitting!
+            </div>
+        </div>
+        
+        <!-- Screen 2: Results -->
+        <div id="results-screen" class="screen">
+            <h1>📊 Group Results</h1>
+            
+            <div class="total-votes" id="total-votes-display">
+                Loading results...
+            </div>
+            
+            <div class="instructions">
+                Shows combined results from everyone who submitted. Updates automatically.
+            </div>
+            
+            <div id="results-container">
+                <!-- Results loaded here -->
+            </div>
+            
+            <button class="main-btn copy-btn" onclick="exportResults()">📥 Export Results as CSV</button>
+            <button class="main-btn" onclick="clearAllData()" style="background: #666;">🗑️ Clear All Data</button>
+        </div>
+        
+        <!-- Screen 3: Share -->
+        <div id="share-screen" class="screen">
+            <h1>🔗 Share with Friends</h1>
+            
+            <div class="instructions">
+                <strong>Important:</strong> Everyone must use the <strong>SAME LINK</strong> to see combined results! If each person downloads their own copy, results won't combine.
+            </div>
+            
+            <div class="share-link-box" id="share-link-box">
+                <!-- Link appears here -->
+            </div>
+            
+            <button class="main-btn copy-btn" onclick="copyLink()">📋 Copy Link</button>
+            <div class="success-message" id="copy-success">
+                ✓ Link copied to clipboard!
+            </div>
+            
+            <div class="instructions">
+                <strong>How to share:</strong><br>
+                • <strong>WhatsApp:</strong> Paste link in group chat<br>
+                • <strong>Instagram:</strong> Send in DM or post in story<br>
+                • <strong>Email:</strong> Send to friends<br>
+                • <strong>QR Code:</strong> Take screenshot of this page
+            </div>
+            
+            <h2>📝 Instructions to Send Friends:</h2>
+            <div class="share-link-box">
+                1. Click the link above<br>
+                2. Enter your name<br>
+                3. Answer all 24 questions<br>
+                4. Click "Submit"<br>
+                5. Click "Results" tab to see combined scores!
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== GAME DATA ==========
+        const friends = [
+            "Raghava", "Dhairya", "Raunak", "Kshiraj", "Daksh", 
+            "Ekansh", "Akshita", "Ira", "Tishya"
+        ];
+
+        const prompts = [
+            "Get arrested",
+            "Be broke",
+            "Become famous",
+            "Kill someone",
+            "Jump off a cliff",
+            "Live at their parents house until they are 35",
+            "Throw ice cream on a stranger",
+            "Move to another country",
+            "Start van life",
+            "Crash their parent's car",
+            "Steal something",
+            "Be a Dior ambassador",
+            "Fake their age to get into a club",
+            "Cheat on a test",
+            "Skip school",
+            "Cry for no reason",
+            "Ask a stranger a dumb question",
+            "Have a crush on a teacher",
+            "Cheat in Monopoly",
+            "Die in a zombie apocalypse",
+            "Be president",
+            "Travel the world",
+            "Start their own business",
+            "Share their most embarrassing story"
+        ];
+
+        const colors = [
+            '#FF6B6B', '#4ECDC4', '#FFD166', '#1A535C', '#6A0572',
+            '#FF9A76', '#7AE7C7', '#DDA448', '#118AB2'
+        ];
+
+        // ========== GAME STATE ==========
+        let currentAnswers = {};
+        let allSubmissions = [];
+        
+        // ========== INITIALIZE ==========
+        function init() {
+            // Load existing submissions
+            const saved = localStorage.getItem('friendGameData');
+            if (saved) {
+                allSubmissions = JSON.parse(saved);
+            }
+            
+            // Load questions
+            loadQuestions();
+            
+            // Update share link
+            updateShareLink();
+            
+            // Set up event listeners
+            document.getElementById('player-name-input').addEventListener('input', updateSubmitButton);
+            
+            // Update progress
+            updateProgress();
+        }
+
+        // ========== LOAD QUESTIONS ==========
+        function loadQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+            
+            prompts.forEach((prompt, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.innerHTML = `
+                    <div class="question-text">${index + 1}. Who is most likely to: ${prompt}?</div>
+                    <div class="friends-grid" id="grid-${index}">
+                        ${friends.map(friend => `
+                            <div class="friend-btn" 
+                                 data-q="${index}" 
+                                 data-friend="${friend}"
+                                 onclick="selectAnswer(${index}, '${friend}', this)">
+                                ${friend}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ========== SELECT ANSWER ==========
+        function selectAnswer(questionIndex, friend, element) {
+            // Remove selected class from all buttons in this question
+            const buttons = document.querySelectorAll(`#grid-${questionIndex} .friend-btn`);
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            
+            // Add selected class to clicked button
+            element.classList.add('selected');
+            
+            // Store answer
+            currentAnswers[prompts[questionIndex]] = friend;
+            
+            // Update progress and submit button
+            updateProgress();
+            updateSubmitButton();
+        }
+
+        // ========== UPDATE PROGRESS ==========
+        function updateProgress() {
+            const answered = Object.keys(currentAnswers).length;
+            const total = prompts.length;
+            const percentage = (answered / total) * 100;
+            
+            document.getElementById('progress-fill').style.width = `${percentage}%`;
+            document.getElementById('progress-text').textContent = `Answered: ${answered}/${total}`;
+        }
+
+        // ========== UPDATE SUBMIT BUTTON ==========
+        function updateSubmitButton() {
+            const name = document.getElementById('player-name-input').value.trim();
+            const answered = Object.keys(currentAnswers).length;
+            const total = prompts.length;
+            const submitBtn = document.getElementById('submit-btn');
+            
+            if (name && answered === total) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Submit Answers';
+            } else {
+                submitBtn.disabled = true;
+                if (!name) {
+                    submitBtn.innerHTML = 'Enter Your Name First';
+                } else {
+                    submitBtn.innerHTML = `Answer All Questions (${answered}/${total})`;
+                }
+            }
+        }
+
+        // ========== SUBMIT ANSWERS ==========
+        function submitAnswers() {
+            const playerName = document.getElementById('player-name-input').value.trim();
+            
+            // Validate
+            if (!playerName) {
+                showError('Please enter your name!');
+                return;
+            }
+            
+            if (Object.keys(currentAnswers).length !== prompts.length) {
+                showError('Please answer all questions!');
+                return;
+            }
+            
+            // Create submission
+            const submission = {
+                id: Date.now(),
+                name: playerName,
+                answers: { ...currentAnswers },
+                timestamp: new Date().toISOString()
+            };
+            
+            // Add to submissions
+            allSubmissions.push(submission);
+            
+            // Save to localStorage
+            localStorage.setItem('friendGameData', JSON.stringify(allSubmissions));
+            
+            // Show success
+            showSuccess('Answers submitted successfully!');
+            
+            // Clear form after delay
+            setTimeout(() => {
+                currentAnswers = {};
+                document.querySelectorAll('.friend-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                document.getElementById('player-name-input').value = '';
+                updateProgress();
+                updateSubmitButton();
+                hideMessages();
+            }, 2000);
+            
+            // Update results
+            updateResults();
+        }
+
+        // ========== SHOW/HIDE MESSAGES ==========
+        function showSuccess(message) {
+            const el = document.getElementById('submit-success');
+            el.textContent = '✓ ' + message;
+            el.style.display = 'block';
+            document.getElementById('submit-error').style.display = 'none';
+        }
+        
+        function showError(message) {
+            const el = document.getElementById('submit-error');
+            el.textContent = message;
+            el.style.display = 'block';
+            document.getElementById('submit-success').style.display = 'none';
+        }
+        
+        function hideMessages() {
+            document.getElementById('submit-success').style.display = 'none';
+            document.getElementById('submit-error').style.display = 'none';
+        }
+
+        // ========== UPDATE RESULTS ==========
+        function updateResults() {
+            const totalSubmissions = allSubmissions.length;
+            
+            // Update total votes display
+            document.getElementById('total-votes-display').innerHTML = 
+                `Total Submissions: <strong>${totalSubmissions}</strong> ${totalSubmissions === 1 ? 'person' : 'people'}`;
+            
+            // Initialize results object
+            let results = {};
+            prompts.forEach(prompt => {
+                results[prompt] = {};
+                friends.forEach(friend => {
+                    results[prompt][friend] = 0;
+    
